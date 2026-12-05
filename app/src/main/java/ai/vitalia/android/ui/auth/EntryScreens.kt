@@ -57,6 +57,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.vitalia.android.ui.theme.VitaliaAccent
 import ai.vitalia.android.ui.theme.VitaliaTextMuted
+import ai.vitalia.android.ui.components.VitaliaDialog
+import ai.vitalia.android.ui.components.VitaliaDialogType
+import ai.vitalia.android.ui.validation.InputValidation
 
 private val ScreenBackground = Color(0xFF000000)
 private val FieldBackground = Color(0xFF22252A)
@@ -166,6 +169,10 @@ private fun SignUpScreen(darkTheme: Boolean, onCancel: () -> Unit, onLogin: () -
     var lastName by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var validationMessage by remember { mutableStateOf<String?>(null) }
+    validationMessage?.let { message ->
+        VitaliaDialog(type = VitaliaDialogType.Warning, title = "Check your information", message = message, darkTheme = darkTheme, onDismiss = { validationMessage = null }, primaryLabel = "Try Again", onPrimary = { validationMessage = null })
+    }
     val muted = if (darkTheme) Color(0xFF71717A) else Color(0xFF64748B)
     Column(
         modifier = Modifier.fillMaxSize().background(if (darkTheme) Color.Black else Color(0xFFF8FAFC))
@@ -188,16 +195,23 @@ private fun SignUpScreen(darkTheme: Boolean, onCancel: () -> Unit, onLogin: () -
             SignUpField(email, { email = it }, "Email", darkTheme = darkTheme, keyboardType = KeyboardType.Email)
             Spacer(Modifier.height(16.dp))
             SignUpField(password, { password = it }, "Password", darkTheme = darkTheme, isPassword = true)
+            Spacer(Modifier.height(8.dp))
+            Text("At least 6 characters, including an uppercase letter, a number, and a special character.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
             Spacer(Modifier.height(32.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("cancel", modifier = Modifier.clickable(onClick = onCancel).padding(horizontal = 12.dp, vertical = 8.dp), color = muted, fontSize = 16.sp)
                 Box(
                     Modifier.height(52.dp).clip(CircleShape)
                         .background(Brush.horizontalGradient(listOf(Color(0xFFA855F7), Color(0xFFC04EE6), Color(0xFFE052B8))))
-                        .clickable(onClick = onSubmit).padding(horizontal = 28.dp),
+                        .clickable {
+                            val error = InputValidation.signUp(firstName, lastName, email, password)
+                            if (error == null) onSubmit() else validationMessage = error
+                        }.padding(horizontal = 28.dp),
                     contentAlignment = Alignment.Center
                 ) { Text("Create Account", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
             }
+            Spacer(Modifier.height(20.dp))
+            GoogleSignInButton(darkTheme = darkTheme)
         }
         Row(Modifier.padding(top = 40.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Already have an account ? ", color = muted, fontSize = 14.sp)
@@ -231,6 +245,10 @@ private fun LoginScreen(darkTheme: Boolean, onSignUp: () -> Unit, onSubmit: () -
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var staySignedIn by remember { mutableStateOf(false) }
+    var validationMessage by remember { mutableStateOf<String?>(null) }
+    validationMessage?.let { message ->
+        VitaliaDialog(type = VitaliaDialogType.Warning, title = "Check your information", message = message, darkTheme = darkTheme, onDismiss = { validationMessage = null }, primaryLabel = "Try Again", onPrimary = { validationMessage = null })
+    }
     val muted = if (darkTheme) Color(0xFFA3A3A3) else Color(0xFF475569)
     val secondary = if (darkTheme) Color(0xFF737373) else Color(0xFF64748B)
     val foreground = if (darkTheme) Color.White else Color(0xFF0F172A)
@@ -272,30 +290,37 @@ private fun LoginScreen(darkTheme: Boolean, onSignUp: () -> Unit, onSubmit: () -
             Box(
                 Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(24.dp))
                     .background(Brush.linearGradient(listOf(Color(0xFF8B3DFF), Color(0xFFD946EF))))
-                    .clickable(onClick = onSubmit),
+                    .clickable {
+                        val error = InputValidation.credentials(email, password)
+                        if (error == null) onSubmit() else validationMessage = error
+                    },
                 contentAlignment = Alignment.Center
             ) { Text("Sign in", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold) }
             Spacer(Modifier.height(20.dp))
-            Row(
-                Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(24.dp)).background(Color.White).then(if (!darkTheme) Modifier.border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(24.dp)) else Modifier),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                androidx.compose.foundation.Image(
-                    painter = androidx.compose.ui.res.painterResource(ai.vitalia.android.R.drawable.google_logo),
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(Modifier.size(12.dp))
-                Text("Sign in with Google", color = if (darkTheme) Color(0xFF171717) else Color(0xFF0F172A), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-            }
+            GoogleSignInButton(darkTheme = darkTheme)
             Spacer(Modifier.height(20.dp))
-            Text("More", color = if (darkTheme) muted else secondary, fontSize = 16.sp, fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline)
         }
         Row(Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Text("Don't have an account ? ", color = secondary, fontSize = 16.sp)
             Text("Sign up", modifier = Modifier.clickable(onClick = onSignUp), color = if (darkTheme) Color(0xFFC056E8) else Color(0xFF9333EA), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
+    }
+}
+
+@Composable
+private fun GoogleSignInButton(darkTheme: Boolean) {
+    Row(
+        Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(24.dp)).background(Color.White).then(if (!darkTheme) Modifier.border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(24.dp)) else Modifier),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(ai.vitalia.android.R.drawable.google_logo),
+            contentDescription = null,
+            modifier = Modifier.size(24.dp)
+        )
+        Spacer(Modifier.size(12.dp))
+        Text("Sign in with Google", color = if (darkTheme) Color(0xFF171717) else Color(0xFF0F172A), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

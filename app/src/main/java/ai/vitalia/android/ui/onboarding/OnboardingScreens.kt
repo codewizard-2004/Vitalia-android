@@ -31,6 +31,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.vitalia.android.R
+import ai.vitalia.android.ui.components.VitaliaDialog
+import ai.vitalia.android.ui.components.VitaliaDialogType
+import ai.vitalia.android.ui.validation.InputValidation
 
 private val gradient = Brush.linearGradient(listOf(Color(0xFF8B5CF6), Color(0xFFD946EF)))
 private val muted = Color(0xFF9CA3AF)
@@ -52,6 +55,10 @@ private fun ProfileOnboardingContent(onNext: () -> Unit) {
     var height by rememberSaveable { mutableStateOf("") }
     var weight by rememberSaveable { mutableStateOf("") }
     var age by rememberSaveable { mutableStateOf("") }
+    var validationMessage by remember { mutableStateOf<String?>(null) }
+    validationMessage?.let { message ->
+        VitaliaDialog(type = VitaliaDialogType.Warning, title = "Check your information", message = message, darkTheme = dark, onDismiss = { validationMessage = null }, primaryLabel = "Try Again", onPrimary = { validationMessage = null })
+    }
     Column(Modifier.fillMaxSize().background(if (dark) Color.Black else Color(0xFFF8FAFC)).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 40.dp, bottom = 32.dp)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("Before we Start!!", color = if (dark) Color.White else Color(0xFF0F172A), fontSize = 28.sp, fontWeight = FontWeight.Bold)
@@ -80,7 +87,10 @@ private fun ProfileOnboardingContent(onNext: () -> Unit) {
         SectionTitle("Set Activity level")
         listOf("Sedentary", "Somewhat Active", "Active", "Insanely Active").forEach { option -> SelectRow(option, activity == option, { activity = option }) }
         Spacer(Modifier.height(16.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { ActionButton("Next", onNext, Modifier.width(116.dp).height(46.dp)) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { ActionButton("Next", {
+            val error = InputValidation.profile(height, weight, age, gender, activity)
+            if (error == null) onNext() else validationMessage = error
+        }, Modifier.width(116.dp).height(46.dp)) }
     }
 }
 
@@ -101,6 +111,10 @@ private fun HealthOnboardingContent(onComplete: () -> Unit) {
     var pressure by rememberSaveable { mutableStateOf("") }
     var cholesterol by rememberSaveable { mutableStateOf("") }
     var heart by rememberSaveable { mutableStateOf("") }
+    var validationMessage by remember { mutableStateOf<String?>(null) }
+    validationMessage?.let { message ->
+        VitaliaDialog(type = VitaliaDialogType.Warning, title = "Check your information", message = message, darkTheme = dark, onDismiss = { validationMessage = null }, primaryLabel = "Try Again", onPrimary = { validationMessage = null })
+    }
     Column(Modifier.fillMaxSize().background(if (dark) Color.Black else Color(0xFFF8FAFC)).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 32.dp)) {
         Text("Add Health Info", modifier = Modifier.align(Alignment.CenterHorizontally), color = if (dark) Color.White else Color(0xFF0F172A), fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(24.dp))
@@ -131,7 +145,10 @@ private fun HealthOnboardingContent(onComplete: () -> Unit) {
             }
         }
         Spacer(Modifier.height(20.dp))
-        ActionButton("Complete", onComplete, Modifier.fillMaxWidth().height(56.dp))
+        ActionButton("Complete", {
+            val error = InputValidation.health(sugar, pressure, cholesterol, heart)
+            if (error == null) onComplete() else validationMessage = error
+        }, Modifier.fillMaxWidth().height(56.dp))
     }
 }
 

@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.vitalia.android.R
 import ai.vitalia.android.ui.home.BottomNavigation
+import ai.vitalia.android.ui.components.VitaliaDialog
+import ai.vitalia.android.ui.components.VitaliaDialogType
 
 private val card = Color(0xFF141416)
 private val muted = Color(0xFF9CA3AF)
@@ -39,6 +41,10 @@ private val border = Color.White.copy(alpha = .1f)
 
 @Composable
 fun ProfileScreen(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit, onHome: () -> Unit, onLogOut: () -> Unit, onScanner: () -> Unit = {}) {
+    var showLogOutConfirmation by rememberSaveable { mutableStateOf(false) }
+    if (showLogOutConfirmation) {
+        VitaliaDialog(type = VitaliaDialogType.Confirmation, title = "Log out?", message = "Are you sure you want to log out?", darkTheme = darkMode, onDismiss = { showLogOutConfirmation = false }, primaryLabel = "Log Out", onPrimary = { showLogOutConfirmation = false; onLogOut() }, secondaryLabel = "Cancel")
+    }
     val background = if (darkMode) Color.Black else Color(0xFFF2F2F7)
     val surface = if (darkMode) card else Color.White
     val foreground = if (darkMode) Color.White else Color(0xFF111827)
@@ -88,7 +94,7 @@ fun ProfileScreen(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit, onHome
                 }
             }
             Spacer(Modifier.height(32.dp))
-            ActionRow("Log Out", R.drawable.ic_profile_logout, surface, foreground, outline, onLogOut)
+            ActionRow("Log Out", R.drawable.ic_profile_logout, surface, foreground, outline) { showLogOutConfirmation = true }
             Spacer(Modifier.height(12.dp))
             ActionRow("Delete Account", R.drawable.ic_profile_delete, Color(0x1AF44343), Color(0xFFF87171), Color(0x40EF4444), null)
         }

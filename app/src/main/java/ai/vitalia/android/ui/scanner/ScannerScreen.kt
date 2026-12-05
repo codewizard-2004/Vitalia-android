@@ -52,6 +52,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.vitalia.android.R
+import ai.vitalia.android.ui.components.VitaliaDialog
+import ai.vitalia.android.ui.components.VitaliaDialogType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -59,6 +61,21 @@ import kotlinx.coroutines.withContext
 fun ScannerScreen(darkTheme: Boolean, onClose: () -> Unit) {
     var selectedImage by rememberSaveable { mutableStateOf<String?>(null) }
     var cameraError by remember { mutableStateOf<String?>(null) }
+    var showCameraError by remember { mutableStateOf(false) }
+    var cameraAttempt by remember { mutableIntStateOf(0) }
+    if (showCameraError) {
+        VitaliaDialog(
+            type = VitaliaDialogType.Error,
+            title = "Camera unavailable",
+            message = "We couldn't open the camera. Please try again.",
+            darkTheme = darkTheme,
+            onDismiss = { showCameraError = false },
+            primaryLabel = "Try Again",
+            onPrimary = { showCameraError = false; cameraError = null; cameraAttempt++ },
+            secondaryLabel = "Dismiss",
+            onSecondary = { showCameraError = false }
+        )
+    }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri -> selectedImage = uri?.toString() ?: selectedImage }
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -96,7 +113,9 @@ fun ScannerScreen(darkTheme: Boolean, onClose: () -> Unit) {
         if (bitmap != null) {
             Image(bitmap!!.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         } else if (cameraGranted) {
-            CameraPreview(onError = { cameraError = it }, modifier = Modifier.fillMaxSize())
+            key(cameraAttempt) {
+                CameraPreview(onError = { cameraError = it; showCameraError = true }, modifier = Modifier.fillMaxSize())
+            }
         }
         Canvas(Modifier.fillMaxSize()) {
             val cutout = frameBounds
