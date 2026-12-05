@@ -81,78 +81,78 @@ private val suggestions = listOf(
 )
 
 @Composable
-fun HomeScreen(onProfile: () -> Unit = {}, onSearch: (String) -> Unit = {}, onProduct: (ProductCardData) -> Unit = {}) {
-    Column(Modifier.fillMaxSize().background(VitaliaBackground).statusBarsPadding().navigationBarsPadding()) {
+fun HomeScreen(darkTheme: Boolean = true, onProfile: () -> Unit = {}, onSearch: (String) -> Unit = {}, onProduct: (ProductCardData) -> Unit = {}) {
+    Column(Modifier.fillMaxSize().background(if (darkTheme) VitaliaBackground else Color(0xFFF2F2F7)).statusBarsPadding().navigationBarsPadding()) {
         LazyColumn(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             item {
-                SearchPill(value = "", onValueChange = onSearch, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp))
+                SearchPill(value = "", onValueChange = onSearch, darkTheme = darkTheme, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp))
             }
             item {
                 Column(Modifier.padding(horizontal = 20.dp)) {
-                    Text("Hi, Dummy", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.7).sp)
+                    Text("Hi, Dummy", color = if (darkTheme) Color.White else Color(0xFF0F172A), fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.7).sp)
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("✦", color = VitaliaCaution, fontSize = 17.sp)
+                        Icon(painterResource(R.drawable.ic_profile_shield), contentDescription = null, tint = VitaliaCaution, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Prime member", color = Color(0xFFE2DFE5), fontSize = 14.sp)
+                        Text("Prime member", color = if (darkTheme) Color(0xFFE2DFE5) else Color(0xFF334155), fontSize = 14.sp)
                     }
                 }
             }
             item {
                 Column {
-                    SectionTitle("Scanned History", Modifier.padding(horizontal = 20.dp))
+                    SectionTitle("Scanned History", Modifier.padding(horizontal = 20.dp), darkTheme)
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        history.forEach { product -> ProductCard(product, onClick = { onProduct(product) }) }
+                        history.forEach { product -> ProductCard(product, darkTheme = darkTheme, onClick = { onProduct(product) }) }
                     }
                 }
             }
             item {
                 Column {
-                    SectionTitle("Recommended for you", Modifier.padding(horizontal = 20.dp))
+                    SectionTitle("Recommended for you", Modifier.padding(horizontal = 20.dp), darkTheme)
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        suggestions.forEach { product -> ProductCard(product, onClick = { onProduct(product) }) }
+                        suggestions.forEach { product -> ProductCard(product, darkTheme = darkTheme, onClick = { onProduct(product) }) }
                     }
                 }
             }
             item {
                 Column {
-                    SectionTitle("Recipies For You", Modifier.padding(horizontal = 20.dp))
+                    SectionTitle("Recipies For You", Modifier.padding(horizontal = 20.dp), darkTheme)
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        RecipeCard("Avocado Quinoa Bowl", "15 min • 420 kcal", "High Fiber", recipeImage0)
-                        RecipeCard("Berry Chia Overnight Oats", "10 min • 310 kcal", "Antioxidants", recipeImage1)
-                        RecipeCard("Grilled Salmon & Greens", "20 min • 480 kcal", "Omega-3 Rich", recipeImage2)
+                        RecipeCard("Avocado Quinoa Bowl", "15 min • 420 kcal", "High Fiber", recipeImage0, darkTheme)
+                        RecipeCard("Berry Chia Overnight Oats", "10 min • 310 kcal", "Antioxidants", recipeImage1, darkTheme)
+                        RecipeCard("Grilled Salmon & Greens", "20 min • 480 kcal", "Omega-3 Rich", recipeImage2, darkTheme)
                     }
                 }
             }
             item {
                 Column {
-                    SectionTitle("What's New", Modifier.padding(horizontal = 20.dp))
+                    SectionTitle("What's New", Modifier.padding(horizontal = 20.dp), darkTheme)
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        ArticleCard("Understanding Ultra-Processed Foods", "Dr. Sarah Jenkins, MD", "Nutrition Specialist", "4 min read")
-                        ArticleCard("Why Fiber Matters for Gut Health", "Dr. Marcus Chen, MD", "Gastroenterology", "5 min read")
+                        ArticleCard("Understanding Ultra-Processed Foods", "Dr. Sarah Jenkins, MD", "Nutrition Specialist", "4 min read", darkTheme)
+                        ArticleCard("Why Fiber Matters for Gut Health", "Dr. Marcus Chen, MD", "Gastroenterology", "5 min read", darkTheme)
                     }
                     Spacer(Modifier.height(8.dp))
                 }
             }
         }
-        BottomNavigation(profileSelected = false, onHome = {}, onProfile = onProfile)
+        BottomNavigation(profileSelected = false, darkTheme = darkTheme, onHome = {}, onProfile = onProfile)
     }
 }
 
 @Composable
-fun SearchPill(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null) {
-    Surface(modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(28.dp), color = Color(0xFFF2F2F7)) {
+fun SearchPill(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null, darkTheme: Boolean = true) {
+    Surface(modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(28.dp), color = if (darkTheme) Color(0xFFF2F2F7) else Color.White, border = if (darkTheme) null else androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE2E8F0))) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 14.dp)) {
             Surface(shape = RoundedCornerShape(50), color = Color.Black, modifier = Modifier.size(30.dp)) {
                 androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
-                    Text("⌕", color = Color.White, fontSize = 20.sp, lineHeight = 20.sp)
+                    Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
                 }
             }
             Spacer(Modifier.width(10.dp))
@@ -164,44 +164,44 @@ fun SearchPill(value: String, onValueChange: (String) -> Unit, modifier: Modifie
 }
 
 @Composable
-private fun SectionTitle(title: String, modifier: Modifier = Modifier) {
-    Text(title, modifier = modifier, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp)
+private fun SectionTitle(title: String, modifier: Modifier = Modifier, darkTheme: Boolean = true) {
+    Text(title, modifier = modifier, color = if (darkTheme) Color.White else Color(0xFF0F172A), fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp)
 }
 
 @Composable
-fun ProductCard(food: ProductCardData, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
+fun ProductCard(food: ProductCardData, modifier: Modifier = Modifier, darkTheme: Boolean = true, onClick: () -> Unit = {}) {
     Surface(
         onClick = onClick,
         modifier = modifier.width(340.dp).height(220.dp),
-        shape = RoundedCornerShape(24.dp), color = VitaliaSurface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+        shape = RoundedCornerShape(24.dp), color = if (darkTheme) VitaliaSurface else Color.White,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (darkTheme) Color.White.copy(alpha = 0.1f) else Color(0xFFE2E8F0))
     ) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Surface(Modifier.width(96.dp).fillMaxSize(), shape = RoundedCornerShape(16.dp), color = Color(0xFF1C1C1E)) {
+            Surface(Modifier.width(96.dp).fillMaxSize(), shape = RoundedCornerShape(16.dp), color = if (darkTheme) Color(0xFF1C1C1E) else Color(0xFFF2F2F7)) {
                 RemoteImage(food.imageUrl, food.name, Modifier.fillMaxSize().padding(8.dp).clip(RoundedCornerShape(8.dp)))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.SpaceBetween) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(Modifier.weight(1f)) {
-                        Text(food.caption, color = Color(0xFF9CA3AF), fontSize = 12.sp)
-                        Text(food.name, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(food.detail, color = Color(0xFF9CA3AF), fontSize = 12.sp)
+                        Text(food.caption, color = if (darkTheme) Color(0xFF9CA3AF) else Color(0xFF64748B), fontSize = 12.sp)
+                        Text(food.name, color = if (darkTheme) Color.White else Color(0xFF0F172A), fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(food.detail, color = if (darkTheme) Color(0xFF9CA3AF) else Color(0xFF64748B), fontSize = 12.sp)
                     }
-                    Text("›", color = Color(0xFF9CA3AF), fontSize = 23.sp)
+                    Text("›", color = if (darkTheme) Color(0xFF9CA3AF) else Color(0xFF64748B), fontSize = 23.sp)
                 }
-                HorizontalDivider(color = Color.White.copy(alpha = .1f))
+                HorizontalDivider(color = if (darkTheme) Color.White.copy(alpha = .1f) else Color(0xFFE2E8F0))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Column {
-                        Text("Health Score", color = Color(0xFF9CA3AF), fontSize = 11.sp)
+                        Text("Health Score", color = if (darkTheme) Color(0xFF9CA3AF) else Color(0xFF64748B), fontSize = 11.sp)
                         Row(verticalAlignment = Alignment.Bottom) {
-                            Text("${food.score}", color = scoreColor(food.score), fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp)
-                            Text("/100", color = Color(0xFF9CA3AF), fontSize = 12.sp)
+                            Text("${food.score}", color = scoreColor(food.score, darkTheme), fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp)
+                            Text("/100", color = if (darkTheme) Color(0xFF9CA3AF) else Color(0xFF64748B), fontSize = 12.sp)
                         }
                     }
                     Column {
-                        Text("Nutri-Score", color = Color(0xFF9CA3AF), fontSize = 11.sp)
+                        Text("Nutri-Score", color = if (darkTheme) Color(0xFF9CA3AF) else Color(0xFF64748B), fontSize = 11.sp)
                         Spacer(Modifier.height(4.dp))
-                        NutriScore(food.nutriGrade)
+                        NutriScore(food.nutriGrade, darkTheme = darkTheme)
                     }
                 }
             }
@@ -210,12 +210,12 @@ fun ProductCard(food: ProductCardData, modifier: Modifier = Modifier, onClick: (
 }
 
 @Composable
-fun NutriScore(grade: Char, modifier: Modifier = Modifier, expanded: Boolean = false) {
+fun NutriScore(grade: Char, modifier: Modifier = Modifier, expanded: Boolean = false, darkTheme: Boolean = true) {
     val colors = listOf(0xFF15803D, 0xFF65A30D, 0xFFCA8A04, 0xFFEA580C, 0xFFB91C1C)
     Row(modifier) {
         ('A'..'E').forEachIndexed { index, letter ->
             val selected = letter == grade.uppercaseChar()
-            Surface(modifier = if (expanded) Modifier.weight(1f) else Modifier, color = Color(colors[index]), shape = RoundedCornerShape(if (expanded) 50 else 2), border = if (selected) androidx.compose.foundation.BorderStroke(1.dp, Color.White) else null) {
+            Surface(modifier = if (expanded) Modifier.weight(1f) else Modifier, color = Color(colors[index]), shape = RoundedCornerShape(if (expanded) 50 else 2), border = if (selected) androidx.compose.foundation.BorderStroke(1.dp, if (darkTheme) Color.White else Color(0xFF0F172A)) else null) {
                 Text(letter.toString(), modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = Color.White.copy(alpha = if (selected) 1f else .7f), fontSize = 10.sp, fontWeight = FontWeight.Bold, lineHeight = 12.sp)
             }
         }
@@ -223,53 +223,53 @@ fun NutriScore(grade: Char, modifier: Modifier = Modifier, expanded: Boolean = f
 }
 
 @Composable
-private fun RecipeCard(title: String, meta: String, tag: String, imageUrl: String) {
-    Surface(Modifier.width(280.dp), shape = RoundedCornerShape(24.dp), color = VitaliaSurface, border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
+private fun RecipeCard(title: String, meta: String, tag: String, imageUrl: String, darkTheme: Boolean) {
+    Surface(Modifier.width(280.dp), shape = RoundedCornerShape(24.dp), color = if (darkTheme) VitaliaSurface else Color.White, border = androidx.compose.foundation.BorderStroke(1.dp, if (darkTheme) Color.White.copy(alpha = .1f) else Color(0xFFE2E8F0))) {
         Column(Modifier.padding(16.dp)) {
-            Surface(Modifier.fillMaxWidth().height(128.dp), shape = RoundedCornerShape(12.dp), color = VitaliaSurfaceElevated) {
+            Surface(Modifier.fillMaxWidth().height(128.dp), shape = RoundedCornerShape(12.dp), color = if (darkTheme) VitaliaSurfaceElevated else Color(0xFFF8FAFC)) {
                 RemoteImage(imageUrl, title, Modifier.fillMaxSize())
             }
             Spacer(Modifier.height(12.dp))
-            Text(title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Text(meta, color = VitaliaTextMuted, fontSize = 12.sp)
+            Text(title, color = if (darkTheme) Color.White else Color(0xFF0F172A), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(meta, color = if (darkTheme) VitaliaTextMuted else Color(0xFF64748B), fontSize = 12.sp)
             Spacer(Modifier.height(12.dp))
-            HorizontalDivider(color = Color.White.copy(alpha = .1f))
+            HorizontalDivider(color = if (darkTheme) Color.White.copy(alpha = .1f) else Color(0xFFE2E8F0))
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(tag, modifier = Modifier.background(Color.White.copy(alpha = .1f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 2.dp), color = Color.White.copy(alpha = .8f), fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                Text("View Recipe →", color = VitaliaTextMuted, fontSize = 12.sp)
+                Text(tag, modifier = Modifier.background(if (darkTheme) Color.White.copy(alpha = .1f) else Color(0xFFF1F5F9), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 2.dp), color = if (darkTheme) Color.White.copy(alpha = .8f) else Color(0xFF334155), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                Text("View Recipe →", color = if (darkTheme) VitaliaTextMuted else Color(0xFF64748B), fontSize = 12.sp)
             }
         }
     }
 }
 
 @Composable
-private fun ArticleCard(title: String, author: String, specialty: String, duration: String) {
-    Surface(Modifier.width(310.dp), shape = RoundedCornerShape(24.dp), color = VitaliaSurface, border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
+private fun ArticleCard(title: String, author: String, specialty: String, duration: String, darkTheme: Boolean) {
+    Surface(Modifier.width(310.dp), shape = RoundedCornerShape(24.dp), color = if (darkTheme) VitaliaSurface else Color.White, border = androidx.compose.foundation.BorderStroke(1.dp, if (darkTheme) Color.White.copy(alpha = .1f) else Color(0xFFE2E8F0))) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(Modifier.size(40.dp), shape = androidx.compose.foundation.shape.CircleShape, color = VitaliaSurfaceElevated) { androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) { Text("●", color = VitaliaTextMuted) } }
+                Surface(Modifier.size(40.dp), shape = androidx.compose.foundation.shape.CircleShape, color = if (darkTheme) VitaliaSurfaceElevated else Color(0xFFF8FAFC)) { androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) { Text("●", color = if (darkTheme) VitaliaTextMuted else Color(0xFF64748B)) } }
                 Spacer(Modifier.width(12.dp))
-                Column { Text(author, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold); Text(specialty, color = VitaliaTextMuted, fontSize = 11.sp) }
+                Column { Text(author, color = if (darkTheme) Color.White else Color(0xFF0F172A), fontSize = 14.sp, fontWeight = FontWeight.SemiBold); Text(specialty, color = if (darkTheme) VitaliaTextMuted else Color(0xFF64748B), fontSize = 11.sp) }
             }
             Spacer(Modifier.height(12.dp))
-            Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = if (darkTheme) Color.White else Color(0xFF0F172A), fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
-            HorizontalDivider(color = Color.White.copy(alpha = .1f))
+            HorizontalDivider(color = if (darkTheme) Color.White.copy(alpha = .1f) else Color(0xFFE2E8F0))
             Spacer(Modifier.height(12.dp))
-            Text(duration, color = VitaliaTextMuted, fontSize = 12.sp)
+            Text(duration, color = if (darkTheme) VitaliaTextMuted else Color(0xFF64748B), fontSize = 12.sp)
         }
     }
 }
 
 @Composable
-fun BottomNavigation(profileSelected: Boolean, onHome: () -> Unit, onProfile: () -> Unit) {
+fun BottomNavigation(profileSelected: Boolean, darkTheme: Boolean = true, onHome: () -> Unit, onProfile: () -> Unit) {
     androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(86.dp).padding(horizontal = 32.dp, vertical = 8.dp), contentAlignment = Alignment.BottomCenter) {
-        Surface(Modifier.fillMaxWidth().height(60.dp), shape = RoundedCornerShape(16.dp), color = Color(0xD9141416), border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .1f))) {
+        Surface(Modifier.fillMaxWidth().height(60.dp), shape = RoundedCornerShape(16.dp), color = if (darkTheme) Color(0xD9141416) else Color(0xE6FFFFFF), border = androidx.compose.foundation.BorderStroke(1.dp, if (darkTheme) Color.White.copy(alpha = .1f) else Color.Black.copy(alpha = .1f))) {
             Row(Modifier.fillMaxSize().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.ic_nav_home), contentDescription = if (profileSelected) "Home" else "Home, selected", modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).clickable(onClick = onHome).background(if (profileSelected) Color.Transparent else Color(0xFF43324F)).padding(12.dp), tint = if (profileSelected) Color(0xFF9CA3AF) else Color.White)
+                Icon(painterResource(R.drawable.ic_nav_home), contentDescription = if (profileSelected) "Home" else "Home, selected", modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).clickable(onClick = onHome).background(if (profileSelected) Color.Transparent else if (darkTheme) Color(0xFF43324F) else Color(0xFFEDE9FE)).padding(12.dp), tint = if (profileSelected) Color(0xFF9CA3AF) else if (darkTheme) Color.White else Color(0xFF0F172A))
                 Spacer(Modifier.width(64.dp))
-                Icon(painterResource(R.drawable.ic_nav_profile), contentDescription = if (profileSelected) "Profile, selected" else "Profile", modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).clickable(onClick = onProfile).background(if (profileSelected) Color(0xFF43324F) else Color.Transparent).padding(12.dp), tint = if (profileSelected) Color.White else Color(0xFF9CA3AF))
+                Icon(painterResource(R.drawable.ic_nav_profile), contentDescription = if (profileSelected) "Profile, selected" else "Profile", modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).clickable(onClick = onProfile).background(if (profileSelected) { if (darkTheme) Color(0xFF43324F) else Color(0xFFEDE9FE) } else Color.Transparent).padding(12.dp), tint = if (profileSelected) { if (darkTheme) Color.White else Color(0xFF0F172A) } else Color(0xFF9CA3AF))
             }
         }
         Image(painterResource(R.drawable.ic_nav_barcode), contentDescription = "Scan barcode", modifier = Modifier.align(Alignment.TopCenter).size(66.dp))
@@ -293,9 +293,9 @@ fun RemoteImage(url: String, description: String, modifier: Modifier = Modifier)
     bitmap?.let { Image(it.asImageBitmap(), contentDescription = description, modifier = modifier, contentScale = ContentScale.Crop) }
 }
 
-private fun scoreColor(score: Int): Color = when {
-    score >= 80 -> VitaliaGood
-    score >= 60 -> Color(0xFF84CC16)
+private fun scoreColor(score: Int, darkTheme: Boolean): Color = when {
+    score >= 80 -> if (darkTheme) VitaliaGood else Color(0xFF16A34A)
+    score >= 60 -> if (darkTheme) Color(0xFF84CC16) else Color(0xFF65A30D)
     else -> VitaliaPoor
 }
 

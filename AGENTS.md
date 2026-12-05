@@ -19,7 +19,7 @@ Use the following Stitch project as the visual reference and source for the init
 - Project ID: `16783829926566158526`
 - Project type: `DESIGN_V2`; visibility: private
 - The canvas contains 17 screen instances and a separate Design System instance. The screen content is Vitalia.ai despite the migrated project title.
-- Screens include starting, login, sign up, onboarding 1 and 2, home, profile, search, and product detail in dark and light variants. There are 9 dark-mode screens and 8 light-mode screens; starting has no listed light-mode counterpart.
+- Screens include starting, login, sign up, onboarding 1 and 2, home, profile, search, and product detail in dark and light variants. The current Stitch canvas includes a `starting(Light)` screen; recheck the canvas inventory when needed.
 - Treat the Stitch screens and the project's Design System canvas item as the source of truth for layout, visual styling, copy, and component behavior. Inspect the screen designs before implementing each screen. Do not assume the project title describes the app.
 - Barcode scanning is a core product flow, but its dedicated screen will be designed and implemented later. The current UI milestone is based on the screens already in this Stitch project.
 
@@ -46,6 +46,7 @@ Use the following Stitch project as the visual reference and source for the init
 
 ## Working guidance
 
+- Light mode is the current development focus. The app temporarily defaults to light until the remaining light screens are implemented; a profile toggle selection takes precedence and is stored. Once light mode is complete, remove the development override so the device appearance is the default.
 - Implement requested UI work in the existing Android app rather than creating a separate web UI.
 - Keep Stitch as the design reference; if a design detail is unclear, inspect the source screen before inventing a pattern.
 - Do not imply that a personalized score is a medical diagnosis. Use concise explanatory context where score or ingredient information appears.

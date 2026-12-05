@@ -40,7 +40,7 @@ private val sampleProducts = listOf(
 )
 
 @Composable
-fun SearchScreen(query: String, onQueryChange: (String) -> Unit, onProduct: (SearchProduct) -> Unit = {}) {
+fun SearchScreen(query: String, onQueryChange: (String) -> Unit, darkTheme: Boolean = true, onProduct: (SearchProduct) -> Unit = {}) {
     var selectedCategory by rememberSaveable { mutableStateOf("All") }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -50,22 +50,24 @@ fun SearchScreen(query: String, onQueryChange: (String) -> Unit, onProduct: (Sea
                 product.description.contains(query.trim(), ignoreCase = true) ||
                 product.category.contains(query.trim(), ignoreCase = true))
     }
-    Column(Modifier.fillMaxSize().background(Color.Black).statusBarsPadding().navigationBarsPadding()) {
-        SearchPill(value = query, onValueChange = onQueryChange, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp), focusRequester = focusRequester)
+    Column(Modifier.fillMaxSize().background(if (darkTheme) Color.Black else Color(0xFFF2F2F7)).statusBarsPadding().navigationBarsPadding()) {
+        SearchPill(value = query, onValueChange = onQueryChange, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp), focusRequester = focusRequester, darkTheme = darkTheme)
         Spacer(Modifier.height(24.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Search Results", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
-            Text("${matches.size} found", modifier = Modifier.background(Color(0xFF231E27), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp), color = Color(0xFFCEC3D5), fontSize = 12.sp)
+            Text("Search Results", color = if (darkTheme) Color.White else Color(0xFF0F172A), fontSize = 24.sp, fontWeight = if (darkTheme) FontWeight.SemiBold else FontWeight.Bold)
+            Surface(shape = RoundedCornerShape(50), color = if (darkTheme) Color(0xFF231E27) else Color.White, border = if (darkTheme) null else BorderStroke(1.dp, Color(0xFFE2E8F0))) {
+                Text("${matches.size} found", modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp), color = if (darkTheme) Color(0xFFCEC3D5) else Color(0xFF475569), fontSize = 12.sp)
+            }
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("All", "Snacks", "Beverages", "Sweets").forEach { category ->
-                FilterChip(category, category == selectedCategory) { selectedCategory = category }
+                FilterChip(category, category == selectedCategory, darkTheme) { selectedCategory = category }
             }
         }
         Spacer(Modifier.height(12.dp))
         if (matches.isEmpty()) {
-            Text("No products found", modifier = Modifier.padding(20.dp), color = Color(0xFF9CA3AF), fontSize = 14.sp)
+            Text("No products found", modifier = Modifier.padding(20.dp), color = if (darkTheme) Color(0xFF9CA3AF) else Color(0xFF64748B), fontSize = 14.sp)
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
@@ -74,45 +76,45 @@ fun SearchScreen(query: String, onQueryChange: (String) -> Unit, onProduct: (Sea
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(matches, key = { it.name }) { product -> SearchResultCard(product, onClick = { onProduct(product) }) }
+                items(matches, key = { it.name }) { product -> SearchResultCard(product, darkTheme = darkTheme, onClick = { onProduct(product) }) }
             }
         }
     }
 }
 
 @Composable
-private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun FilterChip(label: String, selected: Boolean, darkTheme: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Surface(
         onClick = onClick,
         shape = shape,
-        color = if (selected) Color.Transparent else Color(0xFF141416),
-        border = if (selected) null else BorderStroke(1.dp, Color(0x4DB76DFF))
+        color = if (selected) Color.Transparent else if (darkTheme) Color(0xFF141416) else Color.White,
+        border = if (selected) null else BorderStroke(1.dp, if (darkTheme) Color(0x4DB76DFF) else Color(0x59A855F7))
     ) {
         Box(Modifier.then(if (selected) Modifier.background(Brush.horizontalGradient(listOf(Color(0xFFB76DFF), Color(0xFFAA0266)))) else Modifier).padding(horizontal = 14.dp, vertical = 6.dp)) {
-            Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            Text(label, color = if (selected || darkTheme) Color.White else Color(0xFF1E293B), fontSize = 12.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
 
 @Composable
-fun SearchResultCard(product: SearchProduct, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
+fun SearchResultCard(product: SearchProduct, modifier: Modifier = Modifier, darkTheme: Boolean = true, onClick: () -> Unit = {}) {
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = Color(0xFF141416),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = .1f))
+        color = if (darkTheme) Color(0xFF141416) else Color.White,
+        border = BorderStroke(1.dp, if (darkTheme) Color.White.copy(alpha = .1f) else Color(0xFFE2E8F0))
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.fillMaxWidth().height(112.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF231E27))) {
+            Box(Modifier.fillMaxWidth().height(112.dp).clip(RoundedCornerShape(12.dp)).background(if (darkTheme) Color(0xFF231E27) else Color(0xFFF2F2F7))) {
                 RemoteImage(product.imageUrl, product.name, Modifier.fillMaxSize())
             }
             Column {
-                Text(product.name, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(product.description, color = Color(0xFFA3A3A3), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(product.name, color = if (darkTheme) Color.White else Color(0xFF0F172A), fontSize = 14.sp, fontWeight = if (darkTheme) FontWeight.Medium else FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(product.description, color = if (darkTheme) Color(0xFFA3A3A3) else Color(0xFF64748B), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            NutriScore(product.nutriGrade)
+            NutriScore(product.nutriGrade, darkTheme = darkTheme)
         }
     }
 }

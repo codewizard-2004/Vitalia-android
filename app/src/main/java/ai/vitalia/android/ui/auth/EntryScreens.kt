@@ -2,6 +2,7 @@ package ai.vitalia.android.ui.auth
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -63,16 +65,17 @@ private val AccentGradient = Brush.linearGradient(
 )
 
 @Composable
-fun WelcomeScreen(onGetStarted: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(ScreenBackground)) {
-        WelcomeRings(Modifier.align(Alignment.TopEnd))
+fun WelcomeScreen(darkTheme: Boolean, onGetStarted: () -> Unit) {
+    val headingColor = if (darkTheme) Color.White else Color(0xFF0F172A)
+    Box(Modifier.fillMaxSize().background(if (darkTheme) ScreenBackground else Color(0xFFF8FAFC))) {
+        WelcomeRings(darkTheme, Modifier.align(Alignment.TopEnd))
         Column(
             modifier = Modifier.fillMaxSize()
                 .padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = 40.dp)
         ) {
             Text(
                 text = "Vitalia.ai",
-                color = Color.White,
+                color = headingColor,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = (-0.4).sp
@@ -81,7 +84,7 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
             Column(Modifier.fillMaxWidth().padding(top = 80.dp, bottom = 32.dp)) {
                 Text(
                     text = "UNLOCK\nTHE TRUTH\nBEHIND EVERY\nBITE",
-                    color = Color.White,
+                    color = headingColor,
                     fontSize = 40.sp,
                     lineHeight = 43.2.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -90,7 +93,7 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
                 Spacer(Modifier.height(24.dp))
                 Text(
                     text = "Discover what's really inside your food. Our app scans barcodes, deciphers ingredients, and alerts you to potential health risks. Stay informed, make smarter choices, and take control of your well-being — one scan at a time.",
-                    color = Color(0xE6D4D4D8),
+                    color = if (darkTheme) Color(0xE6D4D4D8) else Color(0xFF475569),
                     fontSize = 15.sp,
                     lineHeight = 24.4.sp
                 )
@@ -104,15 +107,15 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
 }
 
 @Composable
-private fun WelcomeRings(modifier: Modifier = Modifier) {
+private fun WelcomeRings(darkTheme: Boolean, modifier: Modifier = Modifier) {
     androidx.compose.foundation.Canvas(modifier.fillMaxSize()) {
         val center = Offset(size.width - 74.dp.toPx(), 74.dp.toPx())
-        listOf(170.dp, 245.dp, 325.dp).forEach { radius ->
+        listOf(170.dp, 245.dp, 325.dp).forEachIndexed { index, radius ->
             drawCircle(
-                color = Color.White.copy(alpha = 0.24f),
+                color = if (darkTheme) Color.White.copy(alpha = 0.24f) else Color(0xFF581C87).copy(alpha = listOf(.38f, .32f, .24f)[index]),
                 radius = radius.toPx(),
                 center = center,
-                style = Stroke(width = 1.dp.toPx())
+                style = Stroke(width = (if (darkTheme) 1.dp else 2.dp).toPx())
             )
         }
     }
@@ -149,28 +152,28 @@ private fun WelcomeCta(onClick: () -> Unit) {
 }
 
 @Composable
-fun AuthScreen(isSignUp: Boolean, onBack: () -> Unit, onSwitchMode: () -> Unit, onSubmit: () -> Unit) {
+fun AuthScreen(isSignUp: Boolean, darkTheme: Boolean, onBack: () -> Unit, onSwitchMode: () -> Unit, onSubmit: () -> Unit) {
     if (isSignUp) {
-        SignUpScreen(onCancel = onSwitchMode, onLogin = onSwitchMode, onSubmit = onSubmit)
+        SignUpScreen(darkTheme = darkTheme, onCancel = onSwitchMode, onLogin = onSwitchMode, onSubmit = onSubmit)
     } else {
-        LoginScreen(onSignUp = onSwitchMode, onSubmit = onSubmit)
+        LoginScreen(darkTheme = darkTheme, onSignUp = onSwitchMode, onSubmit = onSubmit)
     }
 }
 
 @Composable
-private fun SignUpScreen(onCancel: () -> Unit, onLogin: () -> Unit, onSubmit: () -> Unit) {
+private fun SignUpScreen(darkTheme: Boolean, onCancel: () -> Unit, onLogin: () -> Unit, onSubmit: () -> Unit) {
     var firstName by remember { mutableStateOf("") }
     var lastName by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    val muted = Color(0xFF71717A)
+    val muted = if (darkTheme) Color(0xFF71717A) else Color(0xFF64748B)
     Column(
-        modifier = Modifier.fillMaxSize().background(Color.Black)
+        modifier = Modifier.fillMaxSize().background(if (darkTheme) Color.Black else Color(0xFFF8FAFC))
             .navigationBarsPadding().padding(start = 24.dp, end = 24.dp, top = 64.dp, bottom = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Create your ", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Normal, letterSpacing = (-0.65).sp)
+            Text("Create your ", color = if (darkTheme) Color.White else Color(0xFF0F172A), fontSize = 26.sp, fontWeight = FontWeight.Normal, letterSpacing = (-0.65).sp)
             Text("Account", color = Color(0xFFA855F7), fontSize = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.65).sp)
         }
         Spacer(Modifier.height(40.dp))
@@ -178,13 +181,13 @@ private fun SignUpScreen(onCancel: () -> Unit, onLogin: () -> Unit, onSubmit: ()
             modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.Center
         ) {
-            SignUpField(firstName, { firstName = it }, "First Name")
+            SignUpField(firstName, { firstName = it }, "First Name", darkTheme = darkTheme)
             Spacer(Modifier.height(16.dp))
-            SignUpField(lastName, { lastName = it }, "Last Name")
+            SignUpField(lastName, { lastName = it }, "Last Name", darkTheme = darkTheme)
             Spacer(Modifier.height(32.dp))
-            SignUpField(email, { email = it }, "Email", keyboardType = KeyboardType.Email)
+            SignUpField(email, { email = it }, "Email", darkTheme = darkTheme, keyboardType = KeyboardType.Email)
             Spacer(Modifier.height(16.dp))
-            SignUpField(password, { password = it }, "Password", isPassword = true)
+            SignUpField(password, { password = it }, "Password", darkTheme = darkTheme, isPassword = true)
             Spacer(Modifier.height(32.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("cancel", modifier = Modifier.clickable(onClick = onCancel).padding(horizontal = 12.dp, vertical = 8.dp), color = muted, fontSize = 16.sp)
@@ -198,24 +201,25 @@ private fun SignUpScreen(onCancel: () -> Unit, onLogin: () -> Unit, onSubmit: ()
         }
         Row(Modifier.padding(top = 40.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Already have an account ? ", color = muted, fontSize = 14.sp)
-            Text("Log in", modifier = Modifier.clickable(onClick = onLogin), color = Color(0xFFA855F7), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text("Log in", modifier = Modifier.clickable(onClick = onLogin), color = if (darkTheme) Color(0xFFA855F7) else Color(0xFF9333EA), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
 
 @Composable
-private fun SignUpField(value: String, onValueChange: (String) -> Unit, placeholder: String, keyboardType: KeyboardType = KeyboardType.Text, isPassword: Boolean = false) {
+private fun SignUpField(value: String, onValueChange: (String) -> Unit, placeholder: String, darkTheme: Boolean, keyboardType: KeyboardType = KeyboardType.Text, isPassword: Boolean = false) {
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = Modifier.fillMaxWidth().height(64.dp).background(Color(0xFF1C1C22), RoundedCornerShape(22.dp)).padding(horizontal = 24.dp),
+        modifier = Modifier.fillMaxWidth().height(64.dp).background(if (darkTheme) Color(0xFF1C1C22) else Color.White, RoundedCornerShape(22.dp)).then(if (!darkTheme) Modifier.border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(22.dp)) else Modifier).padding(horizontal = 24.dp),
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = if (isPassword) KeyboardType.Password else keyboardType),
         visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White, fontSize = 16.sp),
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = if (darkTheme) Color.White else Color(0xFF0F172A), fontSize = 16.sp),
+        cursorBrush = SolidColor(if (darkTheme) Color.White else Color(0xFFA855F7)),
         decorationBox = { inner ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
-                if (value.isEmpty()) Text(placeholder, color = Color(0xFF71717A), fontSize = 16.sp)
+                if (value.isEmpty()) Text(placeholder, color = if (darkTheme) Color(0xFF71717A) else Color(0xFF94A3B8), fontSize = 16.sp)
                 inner()
             }
         }
@@ -223,13 +227,15 @@ private fun SignUpField(value: String, onValueChange: (String) -> Unit, placehol
 }
 
 @Composable
-private fun LoginScreen(onSignUp: () -> Unit, onSubmit: () -> Unit) {
+private fun LoginScreen(darkTheme: Boolean, onSignUp: () -> Unit, onSubmit: () -> Unit) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var staySignedIn by remember { mutableStateOf(false) }
-    val muted = Color(0xFFA3A3A3)
+    val muted = if (darkTheme) Color(0xFFA3A3A3) else Color(0xFF475569)
+    val secondary = if (darkTheme) Color(0xFF737373) else Color(0xFF64748B)
+    val foreground = if (darkTheme) Color.White else Color(0xFF0F172A)
     Column(
-        modifier = Modifier.fillMaxSize().background(Color.Black)
+        modifier = Modifier.fillMaxSize().background(if (darkTheme) Color.Black else Color(0xFFF8FAFC))
             .navigationBarsPadding().padding(horizontal = 24.dp, vertical = 40.dp)
     ) {
         Column(
@@ -237,13 +243,13 @@ private fun LoginScreen(onSignUp: () -> Unit, onSubmit: () -> Unit) {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Welcome Back!", color = Color.White, fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.75).sp)
+            Text("Welcome Back!", color = foreground, fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.75).sp)
             Spacer(Modifier.height(8.dp))
-            Text("Please sign in to your account", color = Color(0xFF737373), fontSize = 14.sp, lineHeight = 20.sp)
+            Text("Please sign in to your account", color = secondary, fontSize = 14.sp, lineHeight = 20.sp)
             Spacer(Modifier.height(48.dp))
-            AuthField(email, { email = it }, "Email", keyboardType = KeyboardType.Email)
+            AuthField(email, { email = it }, "Email", darkTheme = darkTheme, keyboardType = KeyboardType.Email)
             Spacer(Modifier.height(16.dp))
-            AuthField(password, { password = it }, "Password", isPassword = true)
+            AuthField(password, { password = it }, "Password", darkTheme = darkTheme, isPassword = true)
             Spacer(Modifier.height(16.dp))
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 8.dp).height(48.dp),
@@ -254,7 +260,7 @@ private fun LoginScreen(onSignUp: () -> Unit, onSubmit: () -> Unit) {
                     Modifier.toggleable(value = staySignedIn, role = Role.Checkbox, onValueChange = { staySignedIn = it }),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(Modifier.size(24.dp).background(if (staySignedIn) Color(0xFF8B3DFF) else Color.White, RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(24.dp).background(if (staySignedIn) Color(0xFF8B3DFF) else Color.White, RoundedCornerShape(6.dp)).then(if (!darkTheme && !staySignedIn) Modifier.border(1.5.dp, Color(0xFFCBD5E1), RoundedCornerShape(6.dp)) else Modifier), contentAlignment = Alignment.Center) {
                         if (staySignedIn) Text("✓", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.size(12.dp))
@@ -271,7 +277,7 @@ private fun LoginScreen(onSignUp: () -> Unit, onSubmit: () -> Unit) {
             ) { Text("Sign in", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold) }
             Spacer(Modifier.height(20.dp))
             Row(
-                Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(24.dp)).background(Color.White),
+                Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(24.dp)).background(Color.White).then(if (!darkTheme) Modifier.border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(24.dp)) else Modifier),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -281,14 +287,14 @@ private fun LoginScreen(onSignUp: () -> Unit, onSubmit: () -> Unit) {
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(Modifier.size(12.dp))
-                Text("Sign in with Google", color = Color(0xFF171717), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text("Sign in with Google", color = if (darkTheme) Color(0xFF171717) else Color(0xFF0F172A), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             }
             Spacer(Modifier.height(20.dp))
-            Text("More", color = muted, fontSize = 16.sp, fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline)
+            Text("More", color = if (darkTheme) muted else secondary, fontSize = 16.sp, fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline)
         }
         Row(Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Text("Don't have an account ? ", color = Color(0xFF737373), fontSize = 16.sp)
-            Text("Sign up", modifier = Modifier.clickable(onClick = onSignUp), color = Color(0xFFC056E8), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text("Don't have an account ? ", color = secondary, fontSize = 16.sp)
+            Text("Sign up", modifier = Modifier.clickable(onClick = onSignUp), color = if (darkTheme) Color(0xFFC056E8) else Color(0xFF9333EA), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -298,20 +304,22 @@ private fun AuthField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
+    darkTheme: Boolean,
     keyboardType: KeyboardType = KeyboardType.Text,
     isPassword: Boolean = false
 ) {
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = Modifier.fillMaxWidth().height(64.dp).background(FieldBackground, RoundedCornerShape(16.dp)).padding(horizontal = 20.dp),
+        modifier = Modifier.fillMaxWidth().height(64.dp).background(if (darkTheme) FieldBackground else Color.White, RoundedCornerShape(16.dp)).then(if (!darkTheme) Modifier.border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(16.dp)) else Modifier).padding(horizontal = 20.dp),
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        keyboardOptions = KeyboardOptions(keyboardType = if (isPassword) KeyboardType.Password else keyboardType),
         visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = if (darkTheme) Color.White else Color(0xFF0F172A)),
+        cursorBrush = SolidColor(if (darkTheme) Color.White else Color(0xFF8B3DFF)),
         decorationBox = { inner ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
-                if (value.isEmpty()) Text(placeholder, color = Color(0xFF737373), fontSize = 16.sp)
+                if (value.isEmpty()) Text(placeholder, color = if (darkTheme) Color(0xFF737373) else Color(0xFF94A3B8), fontSize = 16.sp)
                 inner()
             }
         }
