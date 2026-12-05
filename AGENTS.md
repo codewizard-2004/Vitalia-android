@@ -21,7 +21,7 @@ Use the following Stitch project as the visual reference and source for the init
 - The canvas contains 17 screen instances and a separate Design System instance. The screen content is Vitalia.ai despite the migrated project title.
 - Screens include starting, login, sign up, onboarding 1 and 2, home, profile, search, and product detail in dark and light variants. The current Stitch canvas includes a `starting(Light)` screen; recheck the canvas inventory when needed.
 - Treat the Stitch screens and the project's Design System canvas item as the source of truth for layout, visual styling, copy, and component behavior. Inspect the screen designs before implementing each screen. Do not assume the project title describes the app.
-- Barcode scanning is a core product flow, but its dedicated screen will be designed and implemented later. The current UI milestone is based on the screens already in this Stitch project.
+- Barcode scanning is a core product flow. The `scanner` and `scanner(light)` screens use a live camera preview; barcode recognition remains to be integrated.
 
 ## Technology and repository conventions
 
@@ -41,7 +41,7 @@ Use the following Stitch project as the visual reference and source for the init
 4. **Implement the main app surfaces** — Build home, search, profile, and product detail screens from Stitch. Use sample product and profile data to make each screen render meaningfully.
 5. **Connect navigation and screen state** — Wire entry, onboarding, home, search, profile, and product detail destinations. Preserve an appropriate back path and selected navigation state.
 6. **Polish responsive and accessibility behavior** — Check compact device sizes, system bars/insets, dark and light appearance, text scaling, semantics, and touch target sizes.
-7. **Design and add barcode scanning later** — Once the main app UI is in place, create the scanner design and implement its camera permission/loading/error/scan states and manual barcode entry path.
+7. **Integrate barcode recognition** — Connect the camera and gallery previews to barcode recognition and product lookup when those integrations are in scope.
 8. **Verify the implementation** — Build and review the app on representative Android screen sizes, compare the implemented UI against the Stitch source, and address visual or navigation gaps.
 
 ## Working guidance

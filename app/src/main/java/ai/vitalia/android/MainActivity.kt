@@ -20,12 +20,13 @@ import ai.vitalia.android.ui.profile.ProfileScreen
 import ai.vitalia.android.ui.search.SearchScreen
 import ai.vitalia.android.ui.details.DetailsScreen
 import ai.vitalia.android.ui.details.DetailsProduct
+import ai.vitalia.android.ui.scanner.ScannerScreen
 import androidx.activity.compose.BackHandler
 import ai.vitalia.android.ui.onboarding.ProfileOnboarding
 import ai.vitalia.android.ui.onboarding.HealthOnboarding
 import ai.vitalia.android.ui.theme.VitaliaTheme
 
-private enum class EntryRoute { Welcome, SignIn, SignUp, OnboardingProfile, OnboardingHealth, Home, Profile, Search, Details }
+private enum class EntryRoute { Welcome, SignIn, SignUp, OnboardingProfile, OnboardingHealth, Home, Profile, Search, Details, Scanner }
 
 // Set to null once the light screens are ready to follow the device by default.
 private val developmentDarkThemeOverride: Boolean? = false
@@ -54,12 +55,14 @@ class MainActivity : ComponentActivity() {
                 }
                 var searchQuery by rememberSaveable { mutableStateOf("") }
                 var detailOrigin by rememberSaveable { mutableStateOf(EntryRoute.Home) }
+                var scannerOrigin by rememberSaveable { mutableStateOf(EntryRoute.Home) }
                 var selectedName by rememberSaveable { mutableStateOf("") }
                 var selectedDescription by rememberSaveable { mutableStateOf("") }
                 var selectedImage by rememberSaveable { mutableStateOf("") }
                 var selectedGrade by rememberSaveable { mutableStateOf('A') }
                 var selectedScore by rememberSaveable { mutableStateOf(-1) }
                 BackHandler(enabled = route == EntryRoute.Details) { route = detailOrigin }
+                BackHandler(enabled = route == EntryRoute.Scanner) { route = scannerOrigin }
                 BackHandler(enabled = route == EntryRoute.Profile || route == EntryRoute.Search) { route = EntryRoute.Home }
                 when (route) {
                     EntryRoute.Welcome -> WelcomeScreen(darkTheme = darkTheme, onGetStarted = { route = EntryRoute.SignIn })
@@ -79,20 +82,21 @@ class MainActivity : ComponentActivity() {
                         onSwitchMode = { route = EntryRoute.SignIn },
                         onSubmit = { route = EntryRoute.OnboardingProfile }
                     )
-                    EntryRoute.Home -> HomeScreen(darkTheme = darkTheme, onProfile = { route = EntryRoute.Profile }, onSearch = { searchQuery = it; route = EntryRoute.Search }, onProduct = { product ->
+                    EntryRoute.Home -> HomeScreen(darkTheme = darkTheme, onProfile = { route = EntryRoute.Profile }, onScanner = { scannerOrigin = EntryRoute.Home; route = EntryRoute.Scanner }, onSearch = { searchQuery = it; route = EntryRoute.Search }, onProduct = { product ->
                         selectedName = product.name; selectedDescription = product.detail; selectedImage = product.imageUrl; selectedGrade = product.nutriGrade; selectedScore = product.score
                         detailOrigin = EntryRoute.Home; route = EntryRoute.Details
                     })
                     EntryRoute.Profile -> ProfileScreen(darkMode = darkTheme, onDarkModeChange = { value ->
                         userDarkTheme = value
                         preferences.edit().putBoolean("dark_theme", value).apply()
-                    }, onHome = { route = EntryRoute.Home }, onLogOut = { route = EntryRoute.SignIn })
+                    }, onHome = { route = EntryRoute.Home }, onLogOut = { route = EntryRoute.SignIn }, onScanner = { scannerOrigin = EntryRoute.Profile; route = EntryRoute.Scanner })
                     EntryRoute.Search -> SearchScreen(darkTheme = darkTheme, query = searchQuery, onQueryChange = { searchQuery = it }, onProduct = { product ->
                         selectedName = product.name; selectedDescription = product.description; selectedImage = product.imageUrl; selectedGrade = product.nutriGrade
                         selectedScore = when (product.name) { "Lay's Classic" -> 32; "Baked Veggie Chips" -> 77; "Oat Milk" -> 88; "Dark Chocolate" -> 74; else -> -1 }
                         detailOrigin = EntryRoute.Search; route = EntryRoute.Details
                     })
                     EntryRoute.Details -> DetailsScreen(DetailsProduct(selectedName, selectedDescription, selectedImage, selectedGrade, selectedScore.takeIf { it >= 0 }), darkTheme = darkTheme, onBack = { route = detailOrigin })
+                    EntryRoute.Scanner -> ScannerScreen(darkTheme = darkTheme, onClose = { route = scannerOrigin })
                 }
             }
         }

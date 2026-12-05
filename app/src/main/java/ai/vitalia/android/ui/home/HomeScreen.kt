@@ -81,7 +81,7 @@ private val suggestions = listOf(
 )
 
 @Composable
-fun HomeScreen(darkTheme: Boolean = true, onProfile: () -> Unit = {}, onSearch: (String) -> Unit = {}, onProduct: (ProductCardData) -> Unit = {}) {
+fun HomeScreen(darkTheme: Boolean = true, onProfile: () -> Unit = {}, onSearch: (String) -> Unit = {}, onProduct: (ProductCardData) -> Unit = {}, onScanner: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().background(if (darkTheme) VitaliaBackground else Color(0xFFF2F2F7)).statusBarsPadding().navigationBarsPadding()) {
         LazyColumn(
             modifier = Modifier.weight(1f),
@@ -142,7 +142,7 @@ fun HomeScreen(darkTheme: Boolean = true, onProfile: () -> Unit = {}, onSearch: 
                 }
             }
         }
-        BottomNavigation(profileSelected = false, darkTheme = darkTheme, onHome = {}, onProfile = onProfile)
+        BottomNavigation(profileSelected = false, darkTheme = darkTheme, onHome = {}, onProfile = onProfile, onScanner = onScanner)
     }
 }
 
@@ -263,7 +263,7 @@ private fun ArticleCard(title: String, author: String, specialty: String, durati
 }
 
 @Composable
-fun BottomNavigation(profileSelected: Boolean, darkTheme: Boolean = true, onHome: () -> Unit, onProfile: () -> Unit) {
+fun BottomNavigation(profileSelected: Boolean, darkTheme: Boolean = true, onHome: () -> Unit, onProfile: () -> Unit, onScanner: () -> Unit = {}) {
     androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(86.dp).padding(horizontal = 32.dp, vertical = 8.dp), contentAlignment = Alignment.BottomCenter) {
         Surface(Modifier.fillMaxWidth().height(60.dp), shape = RoundedCornerShape(16.dp), color = if (darkTheme) Color(0xD9141416) else Color(0xE6FFFFFF), border = androidx.compose.foundation.BorderStroke(1.dp, if (darkTheme) Color.White.copy(alpha = .1f) else Color.Black.copy(alpha = .1f))) {
             Row(Modifier.fillMaxSize().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
@@ -272,7 +272,7 @@ fun BottomNavigation(profileSelected: Boolean, darkTheme: Boolean = true, onHome
                 Icon(painterResource(R.drawable.ic_nav_profile), contentDescription = if (profileSelected) "Profile, selected" else "Profile", modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).clickable(onClick = onProfile).background(if (profileSelected) { if (darkTheme) Color(0xFF43324F) else Color(0xFFEDE9FE) } else Color.Transparent).padding(12.dp), tint = if (profileSelected) { if (darkTheme) Color.White else Color(0xFF0F172A) } else Color(0xFF9CA3AF))
             }
         }
-        Image(painterResource(R.drawable.ic_nav_barcode), contentDescription = "Scan barcode", modifier = Modifier.align(Alignment.TopCenter).size(66.dp))
+        Image(painterResource(R.drawable.ic_nav_barcode), contentDescription = "Scan barcode", modifier = Modifier.align(Alignment.TopCenter).size(66.dp).clip(androidx.compose.foundation.shape.CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onScanner))
     }
 }
 

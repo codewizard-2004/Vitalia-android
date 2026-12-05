@@ -38,7 +38,7 @@ private val muted = Color(0xFF9CA3AF)
 private val border = Color.White.copy(alpha = .1f)
 
 @Composable
-fun ProfileScreen(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit, onHome: () -> Unit, onLogOut: () -> Unit) {
+fun ProfileScreen(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit, onHome: () -> Unit, onLogOut: () -> Unit, onScanner: () -> Unit = {}) {
     val background = if (darkMode) Color.Black else Color(0xFFF2F2F7)
     val surface = if (darkMode) card else Color.White
     val foreground = if (darkMode) Color.White else Color(0xFF111827)
@@ -92,7 +92,7 @@ fun ProfileScreen(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit, onHome
             Spacer(Modifier.height(12.dp))
             ActionRow("Delete Account", R.drawable.ic_profile_delete, Color(0x1AF44343), Color(0xFFF87171), Color(0x40EF4444), null)
         }
-        BottomNavigation(profileSelected = true, darkTheme = darkMode, onHome = onHome, onProfile = {})
+        BottomNavigation(profileSelected = true, darkTheme = darkMode, onHome = onHome, onProfile = {}, onScanner = onScanner)
     }
 }
 
